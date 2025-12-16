@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="glass-card fade-in">
+    <h2 style="margin-top: 0;"><i class="fas fa-pen-fancy"></i> 说点什么...</h2>
+    <form action="{{ url_for('post_message') }}" method="POST" enctype="multipart/form-data">
+        <textarea name="content" rows="3" placeholder="分享你的想法..."></textarea>
+        <div class="post-actions">
+            <label class="file-upload-btn">
+                <i class="fas fa-image"></i>
+                <input type="file" name="image" accept="image/*" hidden
+                    onchange="this.parentElement.style.borderColor = 'var(--primary-color)';">
+            </label>
+            <button type="submit" class="btn">发布 <i class="fas fa-paper-plane"></i></button>
+        </div>
+    </form>
+</div>
+
+<h3><i class="fas fa-stream"></i> 最新动态</h3>
+<div class="message-stream">
+    {% for message in messages %}
+    <div class="glass-card message-card fade-in"
+        style="border-left-color: {{ message.color_theme }}; animation-delay: {{ loop.index0 * 0.1 }}s;">
+        <div class="message-header">
+            <strong><i class="fas fa-user-circle"></i> {{ message.author.username }}</strong>
+            <span>
+                <i class="far fa-clock"></i> {{ message.timestamp|datetimeformat }}
+            </span>
+        </div>
+        <div class="message-content">
+            {{ message.content }}
+        </div>
+        {% if message.image_filename %}
+        <img src="{{ url_for('static', filename='uploads/' + message.image_filename) }}" alt="User Upload"
+            class="message-image">
+        {% endif %}
+
+        <!-- Validated Like & Comment Section -->
+        <div class="message-actions">
+            <form action="{{ url_for('like_message', message_id=message.id) }}" method="POST" style="display:inline;">
+                <button type="submit" class="action-btn">
+                    <i class="fas fa-heart"></i> {{ message.likes|length }}
+                </button>
+            </form>
+            <span style="margin-left: auto; font-size: 0.8rem; opacity: 0.5;">IP: {{ message.ip_address }}</span>
+        </div>
+
+        <div class="comment-section">
+            {% for comment in message.comments %}
+            <div class="comment">
+                <div class="comment-meta">{{ comment.author.username }} • {{ comment.timestamp.strftime('%H:%M') }}
+                </div>
+                {{ comment.content }}
+            </div>
+            {% endfor %}
+
+            <form action="{{ url_for('comment', message_id=message.id) }}" method="POST" class="comment-form">
+                <input type="text" name="content" placeholder="写下你的评论..." required>
+                <button type="submit" class="btn-small">回复</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="profile-header fade-in">
+    <div>
+        <h1><i class="fas fa-id-card"></i> 个人中心</h1>
+        <p class="subtitle">管理你的精彩瞬间</p>
+    </div>
+    <div class="glass-card user-badge">
+        <i class="fas fa-user"></i> {{ current_user.username }}
+    </div>
+</div>
+
+<h3><i class="fas fa-history"></i> 我的发布</h3>
+{% if not messages %}
+<div class="empty-state">
+    <i class="fas fa-wind"></i>
+    <p>你还没有发布过任何内容。</p>
+    <a href="{{ url_for('community') }}" class="btn">去发布</a>
+</div>
+{% endif %}
+
+<div class="message-stream">
+    {% for message in messages %}
+    <div class="glass-card message-card fade-in" style="border-left-color: {{ message.color_theme }};">
+        <div class="message-header">
+            <strong>{{ message.author.username }}</strong>
+            <span>{{ message.timestamp|datetimeformat }}</span>
+        </div>
+        <div class="message-content">
+            {{ message.content }}
+        </div>
+        {% if message.image_filename %}
+        <img src="{{ url_for('static', filename='uploads/' + message.image_filename) }}" alt="User Upload"
+            class="message-image">
+        {% endif %}
+
+        <div class="message-stats">
+            <span><i class="fas fa-heart"></i> {{ message.likes|length }} 赞</span>
+            <span><i class="fas fa-comment"></i> {{ message.comments|length }} 评论</span>
+        </div>
+
+        <div
+            style="margin-top: 1rem; text-align: right; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 0.5rem;">
+            <form action="{{ url_for('delete_message', message_id=message.id) }}" method="POST"
+                onsubmit="return confirm('确定要删除这条留言吗？此操作无法撤销。');">
+                <button type="submit" class="btn btn-danger"><i class="fas fa-trash-alt"></i> 删除</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

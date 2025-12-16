@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="glass-card welcome-hero fade-in">
+    <h1 class="welcome-title">欢迎来到 NeonBoard</h1>
+    <p class="welcome-subtitle">
+        一个多彩、自由、现代化的交流社区
+    </p>
+    <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 2rem;">
+        <a href="{{ url_for('login') }}" class="btn btn-large">登录</a>
+        <a href="{{ url_for('register') }}" class="btn btn-large btn-outline">注册账号</a>
+    </div>
+</div>
+{% endblock %}
