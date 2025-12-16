@@ -26,24 +26,25 @@ if not database_url:
     db_port = os.environ.get('DB_PORT', '4000')
     
     if db_host and db_user and db_password and db_name:
-        # Clean up quotes if user added them in .env
         db_user = db_user.strip("'").strip('"')
         db_password = db_password.strip("'").strip('"')
         db_name = db_name.strip("'").strip('"')
-        
         
         # TiDB Cloud requires secure connection. Use certifi for CA.
         import certifi
         ca_path = certifi.where()
         database_url = f"mysql+pymysql://{db_user}:{db_password}@{db_host}:{db_port}/{db_name}?ssl_ca={ca_path}&ssl_verify_cert=true"
 
-if database_url:
-    if database_url.startswith("mysql://"):
-        database_url = database_url.replace("mysql://", "mysql+pymysql://", 1)
-    elif database_url.startswith("tidb://"):
-        database_url = database_url.replace("tidb://", "mysql+pymysql://", 1)
+if not database_url:
+    raise ValueError("No database configuration found! Please set DATABASE_URL or DB_HOST/DB_USER/DB_PASSWORD/DB_NAME environment variables for TiDB.")
 
-app.config['SQLALCHEMY_DATABASE_URI'] = database_url or 'sqlite:///database.db'
+if database_url.startswith("mysql://"):
+    database_url = database_url.replace("mysql://", "mysql+pymysql://", 1)
+elif database_url.startswith("tidb://"):
+    database_url = database_url.replace("tidb://", "mysql+pymysql://", 1)
+
+# FORCE TIDB/MySQL - No SQLite fallback
+app.config['SQLALCHEMY_DATABASE_URI'] = database_url
 # 优化连接池配置：
 # pool_recycle: 280秒回收连接，防止被云数据库防火墙切断（通常是5分钟）
 # pool_pre_ping: 每次从池中获取连接前先 ping 一下，如果断了就自动重连（解决 OperationalError 2013 关键）
